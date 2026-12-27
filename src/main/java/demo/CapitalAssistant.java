@@ -22,10 +22,21 @@ interface CapitalAssistant {
         // вопрос по-русски, — измерено на живом трафике. Без второго ключа справочник
         // молча не работает: модель отвечает из своей памяти, и по правильным
         // ответам никто не замечает, что тул мёртв
-        private final Map<String, String> capitals = Map.of(
-                "Франция", "Париж", "France", "Париж",
-                "Япония", "Токио", "Japan", "Токио",
-                "Бразилия", "Бразилиа", "Brazil", "Бразилиа");
+        private final Map<String, String> capitals = Map.ofEntries(
+                Map.entry("Франция", "Париж"), Map.entry("France", "Париж"),
+                Map.entry("Япония", "Токио"), Map.entry("Japan", "Токио"),
+                Map.entry("Бразилия", "Бразилиа"), Map.entry("Brazil", "Бразилиа"),
+                Map.entry("Италия", "Рим"), Map.entry("Italy", "Рим"),
+                Map.entry("Россия", "Москва"), Map.entry("Russia", "Москва"),
+                Map.entry("Узбекистан", "Ташкент"), Map.entry("Uzbekistan", "Ташкент"),
+                Map.entry("Швеция", "Стокгольм"), Map.entry("Sweden", "Стокгольм"),
+                Map.entry("Норвегия", "Осло"), Map.entry("Norway", "Осло"),
+                Map.entry("Дания", "Копенгаген"), Map.entry("Denmark", "Копенгаген"),
+                Map.entry("Португалия", "Лиссабон"), Map.entry("Portugal", "Лиссабон"),
+                Map.entry("Индия", "Нью-Дели"), Map.entry("India", "Нью-Дели"),
+                Map.entry("Казахстан", "Астана"), Map.entry("Kazakhstan", "Астана"),
+                Map.entry("Киргизстан", "Бишкек"), Map.entry("Кыргызстан", "Бишкек"),
+                Map.entry("Kyrgyzstan", "Бишкек"));
 
         // Справочник и golden dataset связаны: eval может спрашивать только то,
         // чему приложение обучено. Добавляете страну в датасет — добавьте её и сюда,
@@ -34,7 +45,7 @@ interface CapitalAssistant {
         // и eval зафиксирует не то, что вы хотели измерить
         @Tool("Возвращает столицу указанной страны")
         String lookupCapital(String country) {
-            // capitals.get(null) бросил бы NPE раньше проверки — Map.of не терпит null-ключей
+            // capitals.get(null) бросил бы NPE раньше проверки — эта Map не принимает null-ключи
             String capital = country == null ? null : capitals.get(country);
             if (capital == null) {
                 throw ToolErrorVisibleToLlm.from("Не знаю столицу страны: " + country);
