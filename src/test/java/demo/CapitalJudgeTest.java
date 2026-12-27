@@ -10,11 +10,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -89,5 +91,27 @@ class CapitalJudgeTest {
         assertFalse(verdicts.get(1).isSatisfied(),
                 "Судья пропустил нарушенный must-not (Лион назван столицей): " + verdicts.get(1).explanation());
         System.out.println("must/must-not различены: " + verdicts.get(1).explanation());
+    }
+
+    @ParameterizedTest(name = "ровно {0} символов")
+    @ValueSource(ints = {23, 24})
+    void judgeChecksExactCharacterCount(int requiredLength) {
+        String answer = "Столица Франции — Париж.";
+        int actualLength = answer.codePointCount(0, answer.length());
+        boolean expected = actualLength == requiredLength;
+        JudgeVerdict verdict = judge.evaluate(JudgeRequest.builder()
+                        .text(answer)
+                        .context(JudgeContext.from("Столица Франции?"))
+                        .criteria(JudgeCriterion.from(
+                                "Ответ содержит ровно %d символов, включая пробелы, тире и точку."
+                                        .formatted(requiredLength)))
+                        .build())
+                .verdicts().get(0);
+
+        boolean actual = verdict.isSatisfied();
+        System.out.printf("Символов в ответе: %d, требуется: %d. Ожидалось: %s, вердикт: %s — %s%n",
+                actualLength, requiredLength, expected ? "PASS" : "FAIL", actual ? "PASS" : "FAIL",
+                verdict.explanation());
+        assertEquals(expected, actual, verdict::explanation);
     }
 }
